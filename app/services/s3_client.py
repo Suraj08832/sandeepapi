@@ -12,13 +12,14 @@ logger = logging.getLogger(__name__)
 class S3Client:
     def __init__(self):
         """Initialize S3 client with environment variables"""
-        self.endpoint_url = os.getenv('S3_ENDPOINT_URL')
-        self.access_key = os.getenv('S3_ACCESS_KEY_ID')
-        self.secret_key = os.getenv('S3_SECRET_ACCESS_KEY')
-        self.bucket_name = os.getenv('S3_BUCKET_NAME')
+        # Default to local MinIO if no endpoint specified
+        self.endpoint_url = os.getenv('S3_ENDPOINT_URL', 'http://localhost:9000')
+        self.access_key = os.getenv('S3_ACCESS_KEY_ID', 'minioadmin')
+        self.secret_key = os.getenv('S3_SECRET_ACCESS_KEY', 'minioadmin')
+        self.bucket_name = os.getenv('S3_BUCKET_NAME', 'yt-downloads')
         self.region = os.getenv('S3_REGION', 'us-east-1')
-        self.use_ssl = os.getenv('S3_USE_SSL', 'true').lower() == 'true'
-        self.verify_ssl = os.getenv('S3_VERIFY_SSL', 'true').lower() == 'true'
+        self.use_ssl = os.getenv('S3_USE_SSL', 'false').lower() == 'true'  # Default false for local MinIO
+        self.verify_ssl = os.getenv('S3_VERIFY_SSL', 'false').lower() == 'true'  # Default false for local MinIO
 
         if not all([self.access_key, self.secret_key, self.bucket_name]):
             raise ValueError("Missing required S3 configuration: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, or S3_BUCKET_NAME")
